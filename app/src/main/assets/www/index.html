@@ -24,8 +24,8 @@
       --absent-bg: #dc2626;
       --absent-soft: #fee2e2;
       --absent-text: #7f1d1d;
-      --rest-bg: #e2e8f0;
-      --rest-text: #334155;
+      --rest-bg: #f3e8ff;
+      --rest-text: #6b21a8;
       --empty-bg: #ffffff;
     }
 
@@ -327,9 +327,9 @@
     }
 
     .st-btn.active-rest {
-      background: var(--rest-bg);
-      border-color: #94a3b8;
-      color: var(--rest-text);
+      background: #7e22ce;
+      border-color: #7e22ce;
+      color: #ffffff;
     }
 
     /* Full Matrix Table */
@@ -421,8 +421,9 @@
     }
 
     .cell-rest {
-      background: var(--rest-bg);
-      color: var(--rest-text);
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-size: 0.92rem;
     }
 
     .cell-empty {
@@ -699,8 +700,8 @@
       </div>
 
       <div class="day-quick-bar">
-        <button class="chip-btn" onclick="bulkSetCurrentDay('present')">✅ الكل حضور لليوم</button>
-        <button class="chip-btn" onclick="bulkSetCurrentDay('rest')">⚪ الكل راحة لليوم</button>
+        <button class="chip-btn" onclick="bulkSetCurrentDay('present')">🟢 الكل ح لليوم</button>
+        <button class="chip-btn" onclick="bulkSetCurrentDay('rest')">🟣 الكل ن لليوم</button>
         <button class="chip-btn" onclick="bulkSetCurrentDay('')">🧹 تفريغ اليوم</button>
       </div>
 
@@ -710,7 +711,7 @@
     <!-- 2. Full Matrix Table View -->
     <section id="matrixView" class="view-section">
       <div class="matrix-controls">
-        <span>💡 اضغط على أي خلية للتبديل السريع: <b>فارغ ⬅ حضور ⬅ غ ⬅ راحة</b></span>
+        <span>💡 اضغط على أي خلية للتبديل السريع: <b>فارغ ⬅ ح ⬅ غ ⬅ ن</b></span>
         <span id="daysCountLabel" style="font-weight:800; color:var(--primary);"></span>
       </div>
       <div class="table-wrapper">
@@ -1096,12 +1097,12 @@
             <div class="member-row">
               <div class="member-info">
                 <span class="member-name">${i + 1}. ${escapeHtml(m.name)}</span>
-                <span class="member-sub">${st === 'present' ? 'مسجل: حضور' : st === 'absent' ? 'مسجل: غياب (غ)' : st === 'rest' ? 'مسجل: راحة' : 'فارغ (لم يُحدد بعد)'}</span>
+                <span class="member-sub">${st === 'present' ? 'مسجل: ح (حضور)' : st === 'absent' ? 'مسجل: غ (إجازة)' : st === 'rest' ? 'مسجل: ن (إجازة رسمية بقرار)' : 'فارغ (لم يُحدد بعد)'}</span>
               </div>
               <div class="status-buttons">
-                <button class="st-btn ${st === 'present' ? 'active-present' : ''}" onclick="setStatus('${d}', '${m.id}', 'present')">حضور</button>
+                <button class="st-btn ${st === 'present' ? 'active-present' : ''}" onclick="setStatus('${d}', '${m.id}', 'present')">ح</button>
                 <button class="st-btn ${st === 'absent' ? 'active-absent' : ''}" onclick="setStatus('${d}', '${m.id}', 'absent')">غ</button>
-                <button class="st-btn ${st === 'rest' ? 'active-rest' : ''}" onclick="setStatus('${d}', '${m.id}', 'rest')">راحة</button>
+                <button class="st-btn ${st === 'rest' ? 'active-rest' : ''}" onclick="setStatus('${d}', '${m.id}', 'rest')">ن</button>
               </div>
             </div>
           `;
@@ -1150,9 +1151,9 @@
         orderedMembers.forEach(m => {
           const st = getStatus(d.iso, m.id);
           let cls = 'cell-empty', label = '—';
-          if (st === 'present') { cls = 'cell-present'; label = 'حضور'; }
+          if (st === 'present') { cls = 'cell-present'; label = 'ح'; }
           else if (st === 'absent') { cls = 'cell-absent'; label = 'غ'; }
-          else if (st === 'rest') { cls = 'cell-rest'; label = 'راحة'; }
+          else if (st === 'rest') { cls = 'cell-rest'; label = 'ن'; }
 
           html += `<td class="cell-tap ${cls}" onclick="cycleCellStatus('${d.iso}', '${m.id}')">${label}</td>`;
         });
@@ -1504,15 +1505,15 @@
           if (st === 'present') {
             bg = '#dcfce7';
             fg = '#14532d';
-            txt = 'حضور';
+            txt = 'ح';
           } else if (st === 'absent') {
             bg = '#fee2e2';
             fg = '#b91c1c';
             txt = 'غ'; // Mandatory 'غ' in red
           } else if (st === 'rest') {
-            bg = '#e2e8f0';
-            fg = '#334155';
-            txt = 'راحة';
+            bg = '#f3e8ff';
+            fg = '#6b21a8';
+            txt = 'ن';
           }
 
           ctx.fillStyle = bg;
@@ -1522,7 +1523,7 @@
 
           if (txt) {
             ctx.fillStyle = fg;
-            ctx.font = st === 'absent' ? 'bold 16px system-ui, Tahoma, Arial' : 'bold 13px system-ui, Tahoma, Arial';
+            ctx.font = (st === 'absent' || st === 'rest' || st === 'present') ? 'bold 16px system-ui, Tahoma, Arial' : 'bold 13px system-ui, Tahoma, Arial';
             ctx.fillText(txt, x + memberColW / 2, curY + rowH / 2);
           }
         });
@@ -1593,35 +1594,66 @@
       const allMembers = [...committee, ...device];
 
       let html = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl">
-        <head><meta charset="UTF-8"></head>
-        <body>
-        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma;">
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40"
+              dir="rtl">
+        <head>
+          <meta charset="UTF-8">
+          <!--[if gte mso 9]>
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>نوبتجية اللجنة والجهاز</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayRightToLeft/>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+          <![endif]-->
+        </head>
+        <body dir="rtl">
+        <table border="1" dir="rtl" style="border-collapse:collapse; text-align:center; font-family:Tahoma, Arial, sans-serif; direction:rtl;">
           <tr>
-            <th rowspan="2" style="background:#0f172a; color:#fff;">اليوم / التاريخ</th>
-            <th colspan="${committee.length}" style="background:#0f766e; color:#fff;">أعضاء اللجنة</th>
-            <th colspan="${device.length}" style="background:#6d28d9; color:#fff;">أعضاء الجهاز</th>
+            <th rowspan="2" style="background:#0f172a; color:#ffffff; padding:8px;">اليوم / التاريخ</th>
+            ${committee.length ? `<th colspan="${committee.length}" style="background:#0f766e; color:#ffffff; padding:8px;">أعضاء اللجنة (${committee.length})</th>` : ''}
+            ${device.length ? `<th colspan="${device.length}" style="background:#6d28d9; color:#ffffff; padding:8px;">أعضاء الجهاز (${device.length})</th>` : ''}
           </tr>
           <tr>
-            ${allMembers.map(m => `<th style="background:#334155; color:#fff;">${escapeHtml(m.name)}</th>`).join('')}
+            ${allMembers.map(m => `<th style="background:#334155; color:#ffffff; padding:6px;">${escapeHtml(m.name)}</th>`).join('')}
           </tr>
       `;
 
       dates.forEach(d => {
-        html += `<tr><td><b>${d.dayName} ${d.shortLabel}</b></td>`;
+        html += `<tr><td style="background:#f8fafc; font-weight:bold; padding:6px;">${d.dayName} ${d.shortLabel}</td>`;
         allMembers.forEach(m => {
           const st = getStatus(d.iso, m.id);
-          if (st === 'present') html += `<td style="background:#dcfce7; color:#14532d; font-weight:bold;">حضور</td>`;
-          else if (st === 'absent') html += `<td style="background:#fee2e2; color:#b91c1c; font-weight:bold;">غ</td>`;
-          else if (st === 'rest') html += `<td style="background:#e2e8f0; color:#334155;">راحة</td>`;
-          else html += `<td></td>`;
+          if (st === 'present') {
+            html += `<td style="background:#dcfce7; color:#14532d; font-weight:bold; padding:6px;">ح</td>`;
+          } else if (st === 'absent') {
+            html += `<td style="background:#fee2e2; color:#b91c1c; font-weight:bold; padding:6px;">غ</td>`;
+          } else if (st === 'rest' || st === 'official_leave') {
+            html += `<td style="background:#f3e8ff; color:#6b21a8; font-weight:bold; padding:6px;">ن</td>`;
+          } else {
+            html += `<td style="background:#ffffff; padding:6px;"></td>`;
+          }
         });
         html += `</tr>`;
       });
 
-      html += `</table></body></html>`;
+      html += `<tr><td style="background:#0f172a; color:#ffffff; font-weight:bold; padding:6px;">إجمالي الحضور (ح)</td>`;
+      allMembers.forEach(m => {
+        let countPresent = 0;
+        dates.forEach(d => { if (getStatus(d.iso, m.id) === 'present') countPresent++; });
+        html += `<td style="background:#dcfce7; color:#14532d; font-weight:bold; padding:6px;">${countPresent}</td>`;
+      });
+      html += `</tr></table></body></html>`;
+
       const base64 = utf8ToBase64(html);
-      const fileName = `نوبتجية_اللجنة_والجهاز_${appState.startDate}_${appState.endDate}.xls`;
+      const fileName = `نوبتجية_اللجنة_والجهاز_${appState.startDate}_الى_${appState.endDate}.xls`;
       saveFileUniversal(base64, fileName, 'application/vnd.ms-excel');
     }
 
