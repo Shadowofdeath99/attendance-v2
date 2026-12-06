@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>نوبتجية اللجنة والجهاز</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --committee: #0f766e;
+      --committee-bg: #f0fdfa;
+      --device: #7c3aed;
+      --device-bg: #f5f3ff;
+      --present-bg: #16a34a;
+      --present-soft: #dcfce7;
+      --present-text: #14532d;
+      --absent-bg: #dc2626;
+      --absent-soft: #fee2e2;
+      --absent-text: #7f1d1d;
+      --rest-bg: #e2e8f0;
+      --rest-text: #334155;
+      --empty-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .persist-badge {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Date Range Bar */
+    .date-bar {
+      background: var(--surface);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .date-field input[type="date"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 54px;
+      z-index: 35;
+    }
+
+    .tab-btn {
+      border: none;
+      background: none;
+      padding: 12px 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Main Container */
+    .container {
+      padding: 12px 12px 90px 12px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Day Selector for Mobile Daily Input */
+    .day-navigator {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .day-nav-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .day-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .day-select-wrap {
+      flex: 1;
+      text-align: center;
+    }
+
+    .day-select-wrap select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--primary-light);
+      color: var(--primary);
+      text-align: center;
+    }
+
+    /* Quick Batch Actions for Selected Day */
+    .day-quick-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Group Card */
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .group-header {
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .group-header.committee {
+      background: var(--committee-bg);
+      color: var(--committee);
+      border-bottom: 1px solid #ccfbf1;
+    }
+
+    .group-header.device {
+      background: var(--device-bg);
+      color: var(--device);
+      border-bottom: 1px solid #ede9fe;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 8px;
+    }
+
+    .member-row:last-child {
+      border-bottom: none;
+    }
+
+    .member-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .member-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .member-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .status-buttons {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .st-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      min-width: 54px;
+      text-align: center;
+      transition: transform 0.08s ease;
+    }
+
+    .st-btn:active {
+      transform: scale(0.95);
+    }
+
+    .st-btn.active-present {
+      background: var(--present-bg);
+      border-color: var(--present-bg);
+      color: #fff;
+    }
+
+    .st-btn.active-absent {
+      background: var(--absent-bg);
+      border-color: var(--absent-bg);
+      color: #fff;
+    }
+
+    .st-btn.active-rest {
+      background: var(--rest-bg);
+      border-color: #94a3b8;
+      color: var(--rest-text);
+    }
+
+    /* Full Matrix Table */
+    .matrix-controls {
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 70vh;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.roster-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.82rem;
+    }
+
+    table.roster-table th,
+    table.roster-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.roster-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #1e293b;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    table.roster-table thead tr.sub-head th {
+      top: 33px;
+      background: #334155;
+      font-size: 0.8rem;
+    }
+
+    table.roster-table th.sticky-col,
+    table.roster-table td.sticky-col {
+      position: sticky;
+      right: 0;
+      z-index: 12;
+      background: #f8fafc;
+      font-weight: 800;
+      min-width: 98px;
+    }
+
+    table.roster-table thead th.sticky-col {
+      z-index: 20;
+      background: #0f172a;
+    }
+
+    .cell-tap {
+      cursor: pointer;
+      font-weight: 800;
+      min-width: 56px;
+      user-select: none;
+    }
+
+    .cell-present {
+      background: var(--present-soft);
+      color: var(--present-text);
+    }
+
+    .cell-absent {
+      background: var(--absent-soft);
+      color: var(--absent-text);
+      font-size: 0.92rem;
+    }
+
+    .cell-rest {
+      background: var(--rest-bg);
+      color: var(--rest-text);
+    }
+
+    .cell-empty {
+      background: #ffffff;
+      color: #94a3b8;
+    }
+
+    /* Members Management */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-box h3 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .hint-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-success {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 8px;
+    }
+
+    .manage-item:last-child {
+      border-bottom: none;
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    /* Modals with Guaranteed Mobile Scroll & Keyboard Clearance */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 14px 14rem 14px;
+    }
+
+    .modal-backdrop.open {
+      display: block;
+    }
+
+    .modal-dialog {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 460px;
+      margin: 10px auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .close-modal {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Export Save Notification Banner */
+    .save-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 12px;
+      right: 12px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #0f172a;
+      color: #fff;
+      border-right: 6px solid #22c55e;
+      border-radius: 14px;
+      padding: 14px 16px;
+      z-index: 200;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      display: none;
+      animation: slideUp 0.25s ease;
+    }
+
+    .save-toast.show {
+      display: block;
+    }
+
+    .save-toast-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #4ade80;
+      margin-bottom: 4px;
+    }
+
+    .save-toast-body {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="app-title">📋 نوبتجية اللجنة والجهاز</h1>
+      <span class="persist-badge" id="storageStatus">🔒 حفظ دائم نشط</span>
+    </div>
+  </header>
+
+  <!-- Flexible Date Range Selector -->
+  <section class="date-bar">
+    <div class="date-field">
+      <label for="startDate">من تاريخ (بداية النوبتجية)</label>
+      <input type="date" id="startDate" />
+    </div>
+    <div class="date-field">
+      <label for="endDate">إلى تاريخ (نهاية النوبتجية)</label>
+      <input type="date" id="endDate" />
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="dailyView">الإدخال اليومي</button>
+    <button class="tab-btn" data-tab="matrixView">الجدول الكامل</button>
+    <button class="tab-btn" data-tab="membersView">الأعضاء</button>
+    <button class="tab-btn" data-tab="exportView">تصدير ومسح</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- 1. Mobile Daily Input View -->
+    <section id="dailyView" class="view-section active">
+      <div class="day-navigator">
+        <button class="day-nav-btn" id="prevDayBtn" title="اليوم السابق">◀</button>
+        <div class="day-select-wrap">
+          <select id="activeDaySelect"></select>
+        </div>
+        <button class="day-nav-btn" id="nextDayBtn" title="اليوم التالي">▶</button>
+      </div>
+
+      <div class="day-quick-bar">
+        <button class="chip-btn" onclick="bulkSetCurrentDay('present')">✅ الكل حضور لليوم</button>
+        <button class="chip-btn" onclick="bulkSetCurrentDay('rest')">⚪ الكل راحة لليوم</button>
+        <button class="chip-btn" onclick="bulkSetCurrentDay('')">🧹 تفريغ اليوم</button>
+      </div>
+
+      <div id="dailyGroupsContainer"></div>
+    </section>
+
+    <!-- 2. Full Matrix Table View -->
+    <section id="matrixView" class="view-section">
+      <div class="matrix-controls">
+        <span>💡 اضغط على أي خلية للتبديل السريع: <b>فارغ ⬅ حضور ⬅ غ ⬅ راحة</b></span>
+        <span id="daysCountLabel" style="font-weight:800; color:var(--primary);"></span>
+      </div>
+      <div class="table-wrapper">
+        <table class="roster-table" id="matrixTable"></table>
+      </div>
+    </section>
+
+    <!-- 3. Members Management View -->
+    <section id="membersView" class="view-section">
+      <div class="card-box">
+        <h3>➕ إضافة عضو جديد أثناء الفترة أو لبداية الشيت</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="newMemberName">اسم العضو</label>
+            <input type="text" id="newMemberName" class="form-control" placeholder="اكتب اسم العضو..." />
+          </div>
+          <div class="form-group">
+            <label for="newMemberGroup">الفئة</label>
+            <select id="newMemberGroup" class="form-control">
+              <option value="committee">أعضاء اللجنة</option>
+              <option value="device">أعضاء الجهاز</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newMemberJoinDate">يوم الانضمام (اختياري — للإضافة أثناء الفترة)</label>
+            <input type="date" id="newMemberJoinDate" class="form-control" />
+          </div>
+          <div class="hint-box">
+            ⚠️ <b>قاعدة الإضافة التلقائية:</b><br>
+            • أيام العضو الجديد تُضبط افتراضياً كـ <b>"راحة"</b> (رصاصي) ولا تُسجل حضور أبداً.<br>
+            • إذا حددت <b>يوم انضمام</b> أثناء الفترة، تُسجل الأيام السابقة له كـ <b>"غياب (غ)"</b> باللون الأحمر، وتظل باقي الأيام <b>"راحة"</b>.
+          </div>
+          <button class="btn-primary" onclick="addNewMember()">حفظ وإضافة العضو</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3>👥 قائمة الأعضاء الحاليين (تعديل / حذف)</h3>
+        <div id="membersManageList"></div>
+      </div>
+    </section>
+
+    <!-- 4. Export & Clear View -->
+    <section id="exportView" class="view-section">
+      <div class="card-box">
+        <h3>📤 تصدير وحفظ النوبتجية في مجلد التنزيلات (Downloads)</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+          يتم حفظ جميع الملفات مباشرة في مجلد <b>Downloads</b> على هاتفك مع إشعار تأكيد فوري.
+        </p>
+        <button class="btn-success" onclick="exportTableAsHDImage()">🖼️ تصدير جدول النوبتجية صورة عالية الدقة (PNG HD)</button>
+        <button class="btn-outline" onclick="exportAsExcel()">📊 تصدير ملف إكسل (Excel .xls)</button>
+        <button class="btn-outline" onclick="exportAsCSV()">📑 تصدير ملف CSV (UTF-8)</button>
+        <button class="btn-outline" onclick="exportBackupJSON()">💾 حفظ نسخة احتياطية (JSON)</button>
+        <label class="btn-outline" style="display:block; text-align:center;">
+          📥 استعادة نسخة احتياطية (JSON)
+          <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+        </label>
+      </div>
+
+      <div class="card-box" style="border-color:#fecaca;">
+        <h3 style="color:#dc2626;">🔐 تفريغ ومسح البيانات (محمي بكلمة سر)</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+          لإعادة تصفير حالات الحضور والغياب والراحة أو إعادة الشيت فارغاً، يلزم إدخال كلمة السر.
+        </p>
+        <button class="btn-danger" onclick="openClearModal()">🗑️ فتح نافذة التفريغ والمسح الشامل</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Member Modal -->
+  <div class="modal-backdrop" id="editMemberModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>✏️ تعديل بيانات العضو</h3>
+        <button class="close-modal" onclick="closeModal('editMemberModal')">✕</button>
+      </div>
+      <input type="hidden" id="editMemberId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الاسم</label>
+          <input type="text" id="editMemberName" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="editMemberGroup" class="form-control">
+            <option value="committee">أعضاء اللجنة</option>
+            <option value="device">أعضاء الجهاز</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="saveEditedMember()">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Protected Clear Modal -->
+  <div class="modal-backdrop" id="clearModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="color:#dc2626;">🔐 تأكيد التفريغ والمسح الشامل</h3>
+        <button class="close-modal" onclick="closeModal('clearModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="clearModeSelect">اختر نوع التفريغ المطلوب:</label>
+          <select id="clearModeSelect" class="form-control">
+            <option value="attendance_only">تفريغ خانات الحضور/الغياب/الراحة فقط (مع الإبقاء على الأسماء)</option>
+            <option value="full_reset">مسح شامل وإعادة ضبط المصنع (الأسماء الأساسية وشيت فارغ)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="clearPasswordInput">أدخل كلمة السر للمتابعة:</label>
+          <input type="password" inputmode="numeric" id="clearPasswordInput" class="form-control" placeholder="•••••••" />
+        </div>
+        <div id="clearErrorMsg" style="color:#dc2626; font-size:0.84rem; font-weight:700; display:none;">
+          ❌ كلمة السر غير صحيحة!
+        </div>
+        <button class="btn-danger" onclick="executeProtectedClear()">تأكيد تنفيذ المسح الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Confirmation Toast -->
+  <div class="save-toast" id="saveToast">
+    <div class="save-toast-title" id="saveToastTitle">✅ تم حفظ الملف بنجاح</div>
+    <div class="save-toast-body" id="saveToastBody"></div>
+  </div>
+
+  <script>
+    /*****************************************************************
+     * 1. INITIAL DATA & CONSTANTS
+     *****************************************************************/
+    const STORAGE_KEY = 'roster_pro_v2_data';
+    const DB_NAME = 'RosterProForeverDB';
+    const DB_STORE = 'stateStore';
+    const CLEAR_PASSWORD = '2522619';
+
+    const DEFAULT_COMMITTEE = [
+      'مختار', 'عزة', 'ميلاد', 'كامل', 'شيماء',
+      'مينا', 'جابر', 'سيد', 'على', 'هانى حجر'
+    ];
+
+    const DEFAULT_DEVICE = [
+      'هند', 'هانى جابر', 'دينا', 'حسين',
+      'محمد ارشيف', 'سعيد محمد', 'عضو الامن', 'جورج سمير'
+    ];
+
+    const ARABIC_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    function getDefaultDates() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+      return {
+        startDate: `${y}-${m}-01`,
+        endDate: `${y}-${m}-${String(lastDay).padStart(2, '0')}`
+      };
+    }
+
+    function createInitialState() {
+      const dates = getDefaultDates();
+      const members = [];
+      let idx = 1;
+      DEFAULT_COMMITTEE.forEach(name => {
+        members.push({ id: 'm_' + (idx++), name, group: 'committee' });
+      });
+      DEFAULT_DEVICE.forEach(name => {
+        members.push({ id: 'm_' + (idx++), name, group: 'device' });
+      });
+
+      // Empty attendance sheet on initial start as required
+      return {
+        startDate: dates.startDate,
+        endDate: dates.endDate,
+        activeDay: dates.startDate,
+        members,
+        records: {} // format: { "YYYY-MM-DD": { "memberId": "present" | "absent" | "rest" | "" } }
+      };
+    }
+
+    let appState = createInitialState();
+
+    /*****************************************************************
+     * 2. FOREVER PERSISTENCE (IndexedDB + localStorage + Storage Persist)
+     *****************************************************************/
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('No IDB');
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(JSON.stringify(data), STORAGE_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadFromIDB() {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => {
+            if (req.result) {
+              try { resolve(JSON.parse(req.result)); } catch { resolve(null); }
+            } else {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      await saveToIDB(appState);
+    }
+
+    async function initStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          const granted = await navigator.storage.persist();
+          document.getElementById('storageStatus').textContent = granted
+            ? '🔒 حفظ دائم مؤكد 100%'
+            : '💾 حفظ محلي مزدوج';
+        } catch (e) {}
+      }
+
+      let loaded = await loadFromIDB();
+      if (!loaded) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) {}
+      }
+
+      if (loaded && Array.isArray(loaded.members)) {
+        appState = loaded;
+      } else {
+        appState = createInitialState();
+        await persistState();
+      }
+    }
+
+    /*****************************************************************
+     * 3. DATE RANGE HELPERS
+     *****************************************************************/
+    function generateDateList(startStr, endStr) {
+      const list = [];
+      if (!startStr || !endStr) return list;
+      const start = new Date(startStr + 'T00:00:00');
+      const end = new Date(endStr + 'T00:00:00');
+      if (isNaN(start) || isNaN(end) || start > end) return list;
+
+      let cur = new Date(start);
+      let safety = 0;
+      while (cur <= end && safety < 400) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        const iso = `${y}-${m}-${d}`;
+        const dayName = ARABIC_DAYS[cur.getDay()];
+        list.push({
+          iso,
+          dayName,
+          shortLabel: `${Number(d)}/${Number(m)}`,
+          fullLabel: `${dayName} ${Number(d)}/${Number(m)}/${y}`
+        });
+        cur.setDate(cur.getDate() + 1);
+        safety++;
+      }
+      return list;
+    }
+
+    /*****************************************************************
+     * 4. UI RENDERING (DAILY VIEW, MATRIX VIEW, MEMBERS VIEW)
+     *****************************************************************/
+    function renderAll() {
+      const startInput = document.getElementById('startDate');
+      const endInput = document.getElementById('endDate');
+      startInput.value = appState.startDate;
+      endInput.value = appState.endDate;
+
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      if (dates.length > 0 && !dates.some(d => d.iso === appState.activeDay)) {
+        appState.activeDay = dates[0].iso;
+      }
+
+      renderDaySelector(dates);
+      renderDailyGroups();
+      renderMatrixTable(dates);
+      renderMembersManageList();
+    }
+
+    function renderDaySelector(dates) {
+      const sel = document.getElementById('activeDaySelect');
+      sel.innerHTML = '';
+      if (dates.length === 0) {
+        sel.innerHTML = '<option value="">تأكد من صحة نطاق التاريخ</option>';
+        return;
+      }
+      dates.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.iso;
+        opt.textContent = d.fullLabel;
+        if (d.iso === appState.activeDay) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const idx = dates.findIndex(d => d.iso === appState.activeDay);
+      document.getElementById('prevDayBtn').disabled = idx <= 0;
+      document.getElementById('nextDayBtn').disabled = idx < 0 || idx >= dates.length - 1;
+    }
+
+    function getStatus(dateIso, memberId) {
+      return (appState.records[dateIso] && appState.records[dateIso][memberId]) || '';
+    }
+
+    async function setStatus(dateIso, memberId, status) {
+      if (!dateIso) return;
+      if (!appState.records[dateIso]) appState.records[dateIso] = {};
+      // Toggle off if clicking same active status
+      if (appState.records[dateIso][memberId] === status) {
+        appState.records[dateIso][memberId] = '';
+      } else {
+        appState.records[dateIso][memberId] = status;
+      }
+      await persistState();
+      renderDailyGroups();
+      renderMatrixTable(generateDateList(appState.startDate, appState.endDate));
+    }
+
+    async function bulkSetCurrentDay(status) {
+      const d = appState.activeDay;
+      if (!d) return;
+      if (!appState.records[d]) appState.records[d] = {};
+      appState.members.forEach(m => {
+        appState.records[d][m.id] = status;
+      });
+      await persistState();
+      renderAll();
+    }
+
+    function renderDailyGroups() {
+      const container = document.getElementById('dailyGroupsContainer');
+      const d = appState.activeDay;
+      if (!d) {
+        container.innerHTML = '<div class="card-box">يرجى تحديد نطاق تاريخ صحيح من الأعلى.</div>';
+        return;
+      }
+
+      const committeeMembers = appState.members.filter(m => m.group === 'committee');
+      const deviceMembers = appState.members.filter(m => m.group === 'device');
+
+      const buildGroupHTML = (title, cssClass, list) => {
+        let rows = list.map((m, i) => {
+          const st = getStatus(d, m.id);
+          return `
+            <div class="member-row">
+              <div class="member-info">
+                <span class="member-name">${i + 1}. ${escapeHtml(m.name)}</span>
+                <span class="member-sub">${st === 'present' ? 'مسجل: حضور' : st === 'absent' ? 'مسجل: غياب (غ)' : st === 'rest' ? 'مسجل: راحة' : 'فارغ (لم يُحدد بعد)'}</span>
+              </div>
+              <div class="status-buttons">
+                <button class="st-btn ${st === 'present' ? 'active-present' : ''}" onclick="setStatus('${d}', '${m.id}', 'present')">حضور</button>
+                <button class="st-btn ${st === 'absent' ? 'active-absent' : ''}" onclick="setStatus('${d}', '${m.id}', 'absent')">غ</button>
+                <button class="st-btn ${st === 'rest' ? 'active-rest' : ''}" onclick="setStatus('${d}', '${m.id}', 'rest')">راحة</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="group-card">
+            <div class="group-header ${cssClass}">
+              <span>${title}</span>
+              <span>(${list.length})</span>
+            </div>
+            ${rows || '<div style="padding:12px; color:#64748b;">لا يوجد أعضاء في هذه الفئة</div>'}
+          </div>
+        `;
+      };
+
+      container.innerHTML =
+        buildGroupHTML('🏛️ أعضاء اللجنة', 'committee', committeeMembers) +
+        buildGroupHTML('🏢 أعضاء الجهاز', 'device', deviceMembers);
+    }
+
+    function renderMatrixTable(dates) {
+      const table = document.getElementById('matrixTable');
+      document.getElementById('daysCountLabel').textContent = `عدد الأيام: ${dates.length} يوم`;
+
+      const committee = appState.members.filter(m => m.group === 'committee');
+      const device = appState.members.filter(m => m.group === 'device');
+      const orderedMembers = [...committee, ...device];
+
+      let html = `
+        <thead>
+          <tr>
+            <th class="sticky-col" rowspan="2">اليوم / التاريخ</th>
+            ${committee.length ? `<th colspan="${committee.length}" style="background:#0f766e;">أعضاء اللجنة (${committee.length})</th>` : ''}
+            ${device.length ? `<th colspan="${device.length}" style="background:#6d28d9;">أعضاء الجهاز (${device.length})</th>` : ''}
+          </tr>
+          <tr class="sub-head">
+            ${orderedMembers.map(m => `<th>${escapeHtml(m.name)}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      dates.forEach(d => {
+        html += `<tr><td class="sticky-col">${d.dayName}<br><span style="font-size:0.75rem;color:#475569;">${d.shortLabel}</span></td>`;
+        orderedMembers.forEach(m => {
+          const st = getStatus(d.iso, m.id);
+          let cls = 'cell-empty', label = '—';
+          if (st === 'present') { cls = 'cell-present'; label = 'حضور'; }
+          else if (st === 'absent') { cls = 'cell-absent'; label = 'غ'; }
+          else if (st === 'rest') { cls = 'cell-rest'; label = 'راحة'; }
+
+          html += `<td class="cell-tap ${cls}" onclick="cycleCellStatus('${d.iso}', '${m.id}')">${label}</td>`;
+        });
+        html += `</tr>`;
+      });
+
+      // Totals Footer Row
+      html += `<tr style="background:#f1f5f9; font-weight:800;">
+        <td class="sticky-col" style="background:#e2e8f0;">إجمالي الحضور</td>
+        ${orderedMembers.map(m => {
+          let count = 0;
+          dates.forEach(d => { if (getStatus(d.iso, m.id) === 'present') count++; });
+          return `<td style="color:#15803d;">${count}</td>`;
+        }).join('')}
+      </tr>`;
+
+      html += `</tbody>`;
+      table.innerHTML = html;
+    }
+
+    async function cycleCellStatus(dateIso, memberId) {
+      const cur = getStatus(dateIso, memberId);
+      const order = ['', 'present', 'absent', 'rest'];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      if (!appState.records[dateIso]) appState.records[dateIso] = {};
+      appState.records[dateIso][memberId] = next;
+      await persistState();
+      renderMatrixTable(generateDateList(appState.startDate, appState.endDate));
+      renderDailyGroups();
+    }
+
+    /*****************************************************************
+     * 5. ADDING / EDITING / DELETING MEMBERS (WITH CRITICAL RULE)
+     *****************************************************************/
+    async function addNewMember() {
+      const nameEl = document.getElementById('newMemberName');
+      const groupEl = document.getElementById('newMemberGroup');
+      const joinEl = document.getElementById('newMemberJoinDate');
+
+      const name = nameEl.value.trim();
+      if (!name) {
+        alert('يرجى إدخال اسم العضو أولاً.');
+        return;
+      }
+
+      const newId = 'm_' + Date.now();
+      const group = groupEl.value;
+      const joinDate = joinEl.value; // optional YYYY-MM-DD
+
+      appState.members.push({ id: newId, name, group });
+
+      // CRITICAL RULE:
+      // Never auto-fill 'present'.
+      // Default for all days in range is 'rest' (grey).
+      // If joinDate is specified during the period, days strictly BEFORE joinDate become 'absent' ('غ' red),
+      // and joinDate onwards become 'rest' (grey) until manually changed.
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      dates.forEach(d => {
+        if (!appState.records[d.iso]) appState.records[d.iso] = {};
+        if (joinDate && d.iso < joinDate) {
+          appState.records[d.iso][newId] = 'absent';
+        } else {
+          appState.records[d.iso][newId] = 'rest';
+        }
+      });
+
+      nameEl.value = '';
+      joinEl.value = '';
+      await persistState();
+      renderAll();
+      showToast('تمت إضافة العضو بنجاح', `تمت إضافة "${name}" وضبط أيامه وفق القواعد (راحة افتراضية و"غ" قبل يوم الانضمام إن وُجد).`);
+    }
+
+    function renderMembersManageList() {
+      const listEl = document.getElementById('membersManageList');
+      listEl.innerHTML = appState.members.map((m, i) => `
+        <div class="manage-item">
+          <div>
+            <div style="font-weight:800;">${i + 1}. ${escapeHtml(m.name)}</div>
+            <div style="font-size:0.76rem; color:${m.group === 'committee' ? '#0f766e' : '#7c3aed'}; font-weight:700;">
+              ${m.group === 'committee' ? 'أعضاء اللجنة' : 'أعضاء الجهاز'}
+            </div>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="openEditMember('${m.id}')">تعديل</button>
+            <button class="mini-btn del" onclick="deleteMember('${m.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEditMember(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('editMemberId').value = m.id;
+      document.getElementById('editMemberName').value = m.name;
+      document.getElementById('editMemberGroup').value = m.group;
+      document.getElementById('editMemberModal').classList.add('open');
+    }
+
+    async function saveEditedMember() {
+      const id = document.getElementById('editMemberId').value;
+      const name = document.getElementById('editMemberName').value.trim();
+      const group = document.getElementById('editMemberGroup').value;
+      if (!name) return;
+
+      const m = appState.members.find(x => x.id === id);
+      if (m) {
+        m.name = name;
+        m.group = group;
+        await persistState();
+        renderAll();
+      }
+      closeModal('editMemberModal');
+    }
+
+    async function deleteMember(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      if (!confirm(`هل أنت متأكد من حذف "${m.name}"؟`)) return;
+      appState.members = appState.members.filter(x => x.id !== id);
+      Object.keys(appState.records).forEach(d => {
+        if (appState.records[d]) delete appState.records[d][id];
+      });
+      await persistState();
+      renderAll();
+    }
+
+    /*****************************************************************
+     * 6. PASSWORD-PROTECTED CLEAR / RESET (2522619)
+     *****************************************************************/
+    function openClearModal() {
+      document.getElementById('clearPasswordInput').value = '';
+      document.getElementById('clearErrorMsg').style.display = 'none';
+      document.getElementById('clearModal').classList.add('open');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    async function executeProtectedClear() {
+      const pass = document.getElementById('clearPasswordInput').value.trim();
+      const errEl = document.getElementById('clearErrorMsg');
+
+      if (pass !== CLEAR_PASSWORD) {
+        errEl.style.display = 'block';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      const mode = document.getElementById('clearModeSelect').value;
+
+      if (mode === 'attendance_only') {
+        appState.records = {};
+      } else {
+        appState = createInitialState();
+      }
+
+      await persistState();
+      closeModal('clearModal');
+      renderAll();
+      showToast('تم تنفيذ المسح بنجاح', 'تم تفريغ الشيت وحفظ الحالة الجديدة بنجاح.');
+    }
+
+    /*****************************************************************
+     * 7. ANDROID BRIDGE & REAL FILE SAVING TO DOWNLOADS
+     *****************************************************************/
+    function saveFileUniversal(base64Data, fileName, mimeType) {
+      // 1. Check Native Android WebView Interface
+      if (window.AndroidSaver && typeof window.AndroidSaver.saveBase64File === 'function') {
+        try {
+          window.AndroidSaver.saveBase64File(base64Data, fileName);
+          showToast(
+            '✅ تم الحفظ في مجلد التنزيلات (Downloads)',
+            `اسم الملف: <b>${escapeHtml(fileName)}</b><br>المسار: <b>Internal Storage / Download / ${escapeHtml(fileName)}</b>`
+          );
+          return;
+        } catch (err) {
+          console.error('AndroidSaver error:', err);
+        }
+      }
+
+      // 2. Fallback for standard Desktop / Mobile Browsers
+      const byteChars = atob(base64Data);
+      const byteNums = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) {
+        byteNums[i] = byteChars.charCodeAt(i);
+      }
+      const blob = new Blob([new Uint8Array(byteNums)], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      showToast(
+        '✅ تم تصدير الملف وحفظه',
+        `اسم الملف: <b>${escapeHtml(fileName)}</b><br>مكان الحفظ: <b>مجلد التنزيلات (Downloads)</b>`
+      );
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function showToast(title, htmlBody) {
+      const toast = document.getElementById('saveToast');
+      document.getElementById('saveToastTitle').textContent = title;
+      document.getElementById('saveToastBody').innerHTML = htmlBody;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 6500);
+    }
+
+    /*****************************************************************
+     * 8. HIGH-RES (SCALE 3x) FULL ROSTER CANVAS IMAGE EXPORT
+     *****************************************************************/
+    function exportTableAsHDImage() {
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      if (dates.length === 0) {
+        alert('يرجى تحديد نطاق تاريخ صحيح أولاً.');
+        return;
+      }
+
+      const committee = appState.members.filter(m => m.group === 'committee');
+      const device = appState.members.filter(m => m.group === 'device');
+      const allMembers = [...committee, ...device];
+
+      const scale = 3; // High Resolution 3x
+      const dateColW = 155;
+      const memberColW = 92;
+      const titleH = 68;
+      const groupHeadH = 38;
+      const nameHeadH = 44;
+      const rowH = 36;
+      const footerH = 44;
+
+      const totalW = dateColW + allMembers.length * memberColW;
+      const totalH = titleH + groupHeadH + nameHeadH + (dates.length * rowH) + footerH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW * scale;
+      canvas.height = totalH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      // Top Banner
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, totalW, titleH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px system-ui, Tahoma, Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        `كشف نوبتجية الحضور والانصراف (اللجنة والجهاز) — من ${appState.startDate} إلى ${appState.endDate}`,
+        totalW / 2,
+        titleH / 2
+      );
+
+      // RTL Layout helper: Date column on the far RIGHT
+      let curY = titleH;
+      const dateColX = totalW - dateColW;
+
+      // Group Header Row
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(dateColX, curY, dateColW, groupHeadH + nameHeadH);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(dateColX, curY, dateColW, groupHeadH + nameHeadH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px system-ui, Tahoma, Arial';
+      ctx.fillText('اليوم / التاريخ', dateColX + dateColW / 2, curY + (groupHeadH + nameHeadH) / 2);
+
+      // Committee Group Header
+      let rightCursor = dateColX;
+      if (committee.length > 0) {
+        const cW = committee.length * memberColW;
+        const cX = rightCursor - cW;
+        ctx.fillStyle = '#0f766e';
+        ctx.fillRect(cX, curY, cW, groupHeadH);
+        ctx.strokeRect(cX, curY, cW, groupHeadH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px system-ui, Tahoma, Arial';
+        ctx.fillText(`أعضاء اللجنة (${committee.length})`, cX + cW / 2, curY + groupHeadH / 2);
+        rightCursor = cX;
+      }
+
+      // Device Group Header
+      if (device.length > 0) {
+        const dW = device.length * memberColW;
+        const dX = rightCursor - dW;
+        ctx.fillStyle = '#6d28d9';
+        ctx.fillRect(dX, curY, dW, groupHeadH);
+        ctx.strokeRect(dX, curY, dW, groupHeadH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px system-ui, Tahoma, Arial';
+        ctx.fillText(`أعضاء الجهاز (${device.length})`, dX + dW / 2, curY + groupHeadH / 2);
+      }
+
+      // Member Names Row (Row 2)
+      curY += groupHeadH;
+      allMembers.forEach((m, idx) => {
+        const x = dateColX - ((idx + 1) * memberColW);
+        ctx.fillStyle = m.group === 'committee' ? '#115e59' : '#5b21b6';
+        ctx.fillRect(x, curY, memberColW, nameHeadH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(x, curY, memberColW, nameHeadH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px system-ui, Tahoma, Arial';
+        ctx.fillText(m.name, x + memberColW / 2, curY + nameHeadH / 2);
+      });
+
+      // Data Rows (Days)
+      curY += nameHeadH;
+      dates.forEach((d, rIdx) => {
+        // Date Cell
+        ctx.fillStyle = rIdx % 2 === 0 ? '#f8fafc' : '#f1f5f9';
+        ctx.fillRect(dateColX, curY, dateColW, rowH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(dateColX, curY, dateColW, rowH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px system-ui, Tahoma, Arial';
+        ctx.fillText(`${d.dayName} ${d.shortLabel}`, dateColX + dateColW / 2, curY + rowH / 2);
+
+        // Member Cells
+        allMembers.forEach((m, idx) => {
+          const x = dateColX - ((idx + 1) * memberColW);
+          const st = getStatus(d.iso, m.id);
+
+          let bg = '#ffffff';
+          let fg = '#94a3b8';
+          let txt = '';
+
+          if (st === 'present') {
+            bg = '#dcfce7';
+            fg = '#14532d';
+            txt = 'حضور';
+          } else if (st === 'absent') {
+            bg = '#fee2e2';
+            fg = '#b91c1c';
+            txt = 'غ'; // Mandatory 'غ' in red
+          } else if (st === 'rest') {
+            bg = '#e2e8f0';
+            fg = '#334155';
+            txt = 'راحة';
+          }
+
+          ctx.fillStyle = bg;
+          ctx.fillRect(x, curY, memberColW, rowH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(x, curY, memberColW, rowH);
+
+          if (txt) {
+            ctx.fillStyle = fg;
+            ctx.font = st === 'absent' ? 'bold 16px system-ui, Tahoma, Arial' : 'bold 13px system-ui, Tahoma, Arial';
+            ctx.fillText(txt, x + memberColW / 2, curY + rowH / 2);
+          }
+        });
+
+        curY += rowH;
+      });
+
+      // Totals Row
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(dateColX, curY, dateColW, footerH);
+      ctx.strokeRect(dateColX, curY, dateColW, footerH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px system-ui, Tahoma, Arial';
+      ctx.fillText('إجمالي أيام الحضور', dateColX + dateColW / 2, curY + footerH / 2);
+
+      allMembers.forEach((m, idx) => {
+        const x = dateColX - ((idx + 1) * memberColW);
+        let totalPresent = 0;
+        dates.forEach(d => { if (getStatus(d.iso, m.id) === 'present') totalPresent++; });
+
+        ctx.fillStyle = '#eff6ff';
+        ctx.fillRect(x, curY, memberColW, footerH);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(x, curY, memberColW, footerH);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 15px system-ui, Tahoma, Arial';
+        ctx.fillText(String(totalPresent), x + memberColW / 2, curY + footerH / 2);
+      });
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64Data = dataUrl.split(',')[1];
+      const fileName = `نوبتجية_اللجنة_والجهاز_${appState.startDate}_الى_${appState.endDate}.png`;
+      saveFileUniversal(base64Data, fileName, 'image/png');
+    }
+
+    /*****************************************************************
+     * 9. EXCEL / CSV / JSON EXPORTS
+     *****************************************************************/
+    function exportAsCSV() {
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      const allMembers = [
+        ...appState.members.filter(m => m.group === 'committee'),
+        ...appState.members.filter(m => m.group === 'device')
+      ];
+
+      const header = ['اليوم', 'التاريخ', ...allMembers.map(m => `${m.name} (${m.group === 'committee' ? 'لجنة' : 'جهاز'})`)];
+      const rows = [header.join(',')];
+
+      dates.forEach(d => {
+        const line = [d.dayName, d.iso];
+        allMembers.forEach(m => {
+          const st = getStatus(d.iso, m.id);
+          line.push(st === 'present' ? 'حضور' : st === 'absent' ? 'غ' : st === 'rest' ? 'راحة' : '');
+        });
+        rows.push(line.join(','));
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const base64 = utf8ToBase64(csvContent);
+      const fileName = `نوبتجية_${appState.startDate}_${appState.endDate}.csv`;
+      saveFileUniversal(base64, fileName, 'text/csv;charset=utf-8');
+    }
+
+    function exportAsExcel() {
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      const committee = appState.members.filter(m => m.group === 'committee');
+      const device = appState.members.filter(m => m.group === 'device');
+      const allMembers = [...committee, ...device];
+
+      let html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl">
+        <head><meta charset="UTF-8"></head>
+        <body>
+        <table border="1" style="border-collapse:collapse; text-align:center; font-family:Tahoma;">
+          <tr>
+            <th rowspan="2" style="background:#0f172a; color:#fff;">اليوم / التاريخ</th>
+            <th colspan="${committee.length}" style="background:#0f766e; color:#fff;">أعضاء اللجنة</th>
+            <th colspan="${device.length}" style="background:#6d28d9; color:#fff;">أعضاء الجهاز</th>
+          </tr>
+          <tr>
+            ${allMembers.map(m => `<th style="background:#334155; color:#fff;">${escapeHtml(m.name)}</th>`).join('')}
+          </tr>
+      `;
+
+      dates.forEach(d => {
+        html += `<tr><td><b>${d.dayName} ${d.shortLabel}</b></td>`;
+        allMembers.forEach(m => {
+          const st = getStatus(d.iso, m.id);
+          if (st === 'present') html += `<td style="background:#dcfce7; color:#14532d; font-weight:bold;">حضور</td>`;
+          else if (st === 'absent') html += `<td style="background:#fee2e2; color:#b91c1c; font-weight:bold;">غ</td>`;
+          else if (st === 'rest') html += `<td style="background:#e2e8f0; color:#334155;">راحة</td>`;
+          else html += `<td></td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</table></body></html>`;
+      const base64 = utf8ToBase64(html);
+      const fileName = `نوبتجية_اللجنة_والجهاز_${appState.startDate}_${appState.endDate}.xls`;
+      saveFileUniversal(base64, fileName, 'application/vnd.ms-excel');
+    }
+
+    function exportBackupJSON() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const base64 = utf8ToBase64(jsonStr);
+      const fileName = `نسخة_احتياطية_نوبتجية_${new Date().toISOString().slice(0, 10)}.json`;
+      saveFileUniversal(base64, fileName, 'application/json');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.members)) {
+            appState = parsed;
+            await persistState();
+            renderAll();
+            showToast('تمت الاستعادة بنجاح', 'تم استرجاع بيانات النوبتجية من النسخة الاحتياطية.');
+          } else {
+            alert('ملف النسخة الاحتياطية غير صالح.');
+          }
+        } catch {
+          alert('حدث خطأ أثناء قراءة الملف.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /*****************************************************************
+     * 10. EVENT LISTENERS & BOOTSTRAP
+     *****************************************************************/
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('startDate').addEventListener('change', async (e) => {
+      appState.startDate = e.target.value;
+      await persistState();
+      renderAll();
+    });
+
+    document.getElementById('endDate').addEventListener('change', async (e) => {
+      appState.endDate = e.target.value;
+      await persistState();
+      renderAll();
+    });
+
+    document.getElementById('activeDaySelect').addEventListener('change', async (e) => {
+      appState.activeDay = e.target.value;
+      await persistState();
+      renderAll();
+    });
+
+    document.getElementById('prevDayBtn').addEventListener('click', async () => {
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      const idx = dates.findIndex(d => d.iso === appState.activeDay);
+      if (idx > 0) {
+        appState.activeDay = dates[idx - 1].iso;
+        await persistState();
+        renderAll();
+      }
+    });
+
+    document.getElementById('nextDayBtn').addEventListener('click', async () => {
+      const dates = generateDateList(appState.startDate, appState.endDate);
+      const idx = dates.findIndex(d => d.iso === appState.activeDay);
+      if (idx >= 0 && idx < dates.length - 1) {
+        appState.activeDay = dates[idx + 1].iso;
+        await persistState();
+        renderAll();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initStorage();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
